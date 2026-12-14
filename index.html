@@ -1,0 +1,1346 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>桃園 ⇄ 加州 時間小工具</title>
+  <style>
+    :root {
+      --bg-base: #0b1120;
+      --bg-surface: rgba(30, 41, 59, 0.72);
+      --bg-surface-strong: rgba(30, 41, 59, 0.92);
+      --border-subtle: rgba(148, 163, 184, 0.16);
+      --border-hover: rgba(148, 163, 184, 0.32);
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.16);
+      --good: #34d399;
+      --good-bg: rgba(52, 211, 153, 0.14);
+      --warn: #fbbf24;
+      --warn-bg: rgba(251, 191, 36, 0.14);
+      --sleep: #a78bfa;
+      --sleep-bg: rgba(167, 139, 250, 0.14);
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --shadow-card: 0 18px 40px -18px rgba(0, 0, 0, 0.55);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(56, 189, 248, 0.14), transparent 42%),
+        radial-gradient(circle at 88% 12%, rgba(167, 139, 250, 0.14), transparent 42%),
+        radial-gradient(circle at 50% 100%, rgba(14, 165, 233, 0.08), transparent 50%),
+        var(--bg-base);
+      color: var(--text-primary);
+      min-height: 100vh;
+      line-height: 1.5;
+      padding: 20px 16px 40px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app {
+      max-width: 920px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 4px 2px;
+    }
+
+    .title-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, #0ea5e9, #6366f1);
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      box-shadow: 0 8px 20px -6px rgba(14, 165, 233, 0.55);
+      flex-shrink: 0;
+    }
+
+    .title-group h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+
+    .subtitle {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .mode-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+    }
+
+    .mode-pill .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--good);
+      box-shadow: 0 0 0 4px rgba(52, 211, 153, 0.18);
+      animation: pulse 2s infinite;
+    }
+
+    .mode-pill.preview {
+      border-color: rgba(251, 191, 36, 0.4);
+      background: rgba(251, 191, 36, 0.12);
+      color: #fde68a;
+    }
+
+    .mode-pill.preview .dot {
+      background: var(--warn);
+      box-shadow: 0 0 0 4px rgba(251, 191, 36, 0.2);
+      animation: none;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.55; transform: scale(0.88); }
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: inherit;
+    }
+
+    .btn:hover {
+      border-color: var(--border-hover);
+      background: rgba(51, 65, 85, 0.85);
+      transform: translateY(-1px);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #0ea5e9, #3b82f6);
+      border-color: rgba(56, 189, 248, 0.45);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #38bdf8, #60a5fa);
+      border-color: rgba(125, 211, 252, 0.7);
+    }
+
+    .btn-now {
+      background: rgba(251, 191, 36, 0.18);
+      border-color: rgba(251, 191, 36, 0.45);
+      color: #fef3c7;
+    }
+
+    .btn-now:hover {
+      background: rgba(251, 191, 36, 0.28);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* City Cards Grid */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .city-card {
+      position: relative;
+      overflow: hidden;
+      border-radius: var(--radius-lg);
+      padding: 22px 22px 20px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: var(--shadow-card);
+      transition: border-color 0.25s ease, background 0.35s ease;
+    }
+
+    .city-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      opacity: 0.22;
+      pointer-events: none;
+      transition: background 0.4s ease;
+    }
+
+    .city-card.phase-morning::before {
+      background: radial-gradient(circle at 90% 10%, #f59e0b, transparent 62%);
+    }
+    .city-card.phase-day::before {
+      background: radial-gradient(circle at 90% 10%, #38bdf8, transparent 62%);
+    }
+    .city-card.phase-evening::before {
+      background: radial-gradient(circle at 90% 10%, #fb7185, transparent 62%);
+    }
+    .city-card.phase-night::before {
+      background: radial-gradient(circle at 90% 10%, #818cf8, transparent 62%);
+    }
+
+    .card-content {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .city-name {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 1.08rem;
+      font-weight: 700;
+    }
+
+    .city-flag {
+      font-size: 1.25rem;
+      line-height: 1;
+    }
+
+    .city-tz {
+      margin-top: 3px;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+    }
+
+    .sky-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid var(--border-subtle);
+      white-space: nowrap;
+    }
+
+    .time-block {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .time-display {
+      font-size: clamp(2.15rem, 4.4vw, 2.95rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .time-period {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: 0.02em;
+    }
+
+    .time-seconds {
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .date-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 0.96rem;
+      color: #e2e8f0;
+      font-weight: 500;
+    }
+
+    .day-diff-tag {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.28);
+    }
+
+    .day-diff-tag.prev-day {
+      background: rgba(244, 114, 182, 0.16);
+      color: #f9a8d4;
+      border-color: rgba(244, 114, 182, 0.3);
+    }
+
+    .status-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      font-size: 0.84rem;
+      font-weight: 600;
+      border: 1px solid transparent;
+    }
+
+    .status-banner.good {
+      background: var(--good-bg);
+      color: #a7f3d0;
+      border-color: rgba(52, 211, 153, 0.25);
+    }
+
+    .status-banner.warn {
+      background: var(--warn-bg);
+      color: #fde68a;
+      border-color: rgba(251, 191, 36, 0.25);
+    }
+
+    .status-banner.sleep {
+      background: var(--sleep-bg);
+      color: #ddd6fe;
+      border-color: rgba(167, 139, 250, 0.25);
+    }
+
+    .status-sub {
+      font-size: 0.76rem;
+      font-weight: 500;
+      opacity: 0.85;
+    }
+
+    /* Info Strip */
+    .diff-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid var(--border-subtle);
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+    }
+
+    .diff-strip strong {
+      color: var(--text-primary);
+    }
+
+    /* Panel (Converter & Copy) */
+    .panel {
+      border-radius: var(--radius-lg);
+      padding: 20px 22px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .panel-title {
+      font-size: 1rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .date-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .date-input {
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      border-radius: var(--radius-sm);
+      padding: 6px 10px;
+      font-size: 0.84rem;
+      font-family: inherit;
+      color-scheme: dark;
+    }
+
+    .chip {
+      appearance: none;
+      border: 1px solid var(--border-subtle);
+      background: rgba(15, 23, 42, 0.55);
+      color: #cbd5e1;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-family: inherit;
+    }
+
+    .chip:hover {
+      border-color: var(--accent);
+      color: #ffffff;
+      background: rgba(56, 189, 248, 0.16);
+    }
+
+    .chip.active {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.24);
+      color: #ffffff;
+    }
+
+    /* Slider */
+    .slider-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .slider-labels {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .slider-readout {
+      font-weight: 700;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--border-subtle);
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #38bdf8, #3b82f6);
+      border: 3px solid #f8fafc;
+      box-shadow: 0 4px 12px rgba(14, 165, 233, 0.55);
+      cursor: grab;
+      transition: transform 0.12s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:active {
+      cursor: grabbing;
+      transform: scale(1.1);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #38bdf8, #3b82f6);
+      border: 3px solid #f8fafc;
+      box-shadow: 0 4px 12px rgba(14, 165, 233, 0.55);
+      cursor: grab;
+    }
+
+    /* 24-hour visual overlap strip */
+    .timeline-box {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .timeline-caption {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .legend {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .legend-swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+    }
+
+    .hour-grid {
+      display: grid;
+      grid-template-columns: repeat(24, minmax(0, 1fr));
+      gap: 3px;
+    }
+
+    .hour-cell {
+      border: 1px solid transparent;
+      border-radius: 6px;
+      padding: 5px 0;
+      text-align: center;
+      font-size: 0.68rem;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.12s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      line-height: 1.1;
+      user-select: none;
+    }
+
+    .hour-cell:hover {
+      transform: translateY(-2px);
+      border-color: rgba(255, 255, 255, 0.5);
+    }
+
+    .hour-cell.slot-overlap {
+      background: rgba(52, 211, 153, 0.24);
+      color: #d1fae5;
+    }
+
+    .hour-cell.slot-ok {
+      background: rgba(251, 191, 36, 0.18);
+      color: #fef3c7;
+    }
+
+    .hour-cell.slot-sleep {
+      background: rgba(148, 163, 184, 0.12);
+      color: #94a3b8;
+    }
+
+    .hour-cell.selected {
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 1px #38bdf8;
+      font-weight: 800;
+    }
+
+    .hour-cell .ca-hr {
+      font-size: 0.62rem;
+      opacity: 0.78;
+    }
+
+    .presets-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      align-items: center;
+    }
+
+    .presets-label {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      margin-right: 2px;
+    }
+
+    /* Copy Panel */
+    .copy-preview {
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 13px 15px;
+      font-size: 0.9rem;
+      white-space: pre-line;
+      color: #e2e8f0;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.65;
+    }
+
+    .copy-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .copy-buttons {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .copy-toast {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--good);
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .copy-toast.show {
+      opacity: 1;
+    }
+
+    footer {
+      text-align: center;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      padding-top: 4px;
+    }
+
+    @media (max-width: 720px) {
+      .cards-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .hour-grid {
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+      }
+
+      .panel, .city-card {
+        padding: 18px 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <!-- Top Header -->
+    <header class="header">
+      <div class="title-group">
+        <div class="logo" aria-hidden="true">🌏</div>
+        <div>
+          <h1>桃園 ⇄ 加州 時間小工具</h1>
+          <div class="subtitle">自動支援加州夏令／冬令時差（PST / PDT）</div>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <div id="modePill" class="mode-pill">
+          <span class="dot"></span>
+          <span id="modeText">即時同步中</span>
+        </div>
+        <button id="backToNowBtn" class="btn btn-now hidden" type="button">↺ 回到現在</button>
+        <button id="formatToggleBtn" class="btn" type="button" title="切換 12 / 24 小時制">24 小時制</button>
+      </div>
+    </header>
+
+    <!-- Dual City Cards -->
+    <section class="cards-grid" aria-label="雙地時間">
+      <!-- Taiwan Card -->
+      <article id="twCard" class="city-card">
+        <div class="card-content">
+          <div class="card-top">
+            <div>
+              <div class="city-name">
+                <span class="city-flag" aria-hidden="true">🇹🇼</span>
+                <span>台灣・桃園</span>
+              </div>
+              <div id="twTzLabel" class="city-tz">Asia/Taipei · UTC+8</div>
+            </div>
+            <div id="twSkyBadge" class="sky-badge">--</div>
+          </div>
+
+          <div class="time-block">
+            <div id="twTime" class="time-display">--:--</div>
+            <div class="date-row">
+              <span id="twDate">----年--月--日</span>
+            </div>
+          </div>
+
+          <div id="twStatus" class="status-banner good">
+            <span id="twStatusText">--</span>
+            <span id="twStatusSub" class="status-sub">--</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- California Card -->
+      <article id="caCard" class="city-card">
+        <div class="card-content">
+          <div class="card-top">
+            <div>
+              <div class="city-name">
+                <span class="city-flag" aria-hidden="true">🇺🇸</span>
+                <span>美國・加州</span>
+              </div>
+              <div id="caTzLabel" class="city-tz">America/Los_Angeles</div>
+            </div>
+            <div id="caSkyBadge" class="sky-badge">--</div>
+          </div>
+
+          <div class="time-block">
+            <div id="caTime" class="time-display">--:--</div>
+            <div class="date-row">
+              <span id="caDate">----年--月--日</span>
+              <span id="caDayDiff" class="day-diff-tag">--</span>
+            </div>
+          </div>
+
+          <div id="caStatus" class="status-banner good">
+            <span id="caStatusText">--</span>
+            <span id="caStatusSub" class="status-sub">--</span>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- Offset Info Strip -->
+    <div class="diff-strip">
+      <div id="offsetSummary">目前時差計算中…</div>
+      <div id="contactSummary">聯絡建議計算中…</div>
+    </div>
+
+    <!-- Time Converter Slider Panel -->
+    <section class="panel" aria-label="時間軸換算">
+      <div class="panel-header">
+        <div class="panel-title">🕒 時間軸換算（拖動預看兩地時間）</div>
+        <div class="date-controls">
+          <button class="chip" type="button" data-day-offset="0">今天</button>
+          <button class="chip" type="button" data-day-offset="1">明天</button>
+          <button class="chip" type="button" data-day-offset="2">後天</button>
+          <input id="twDateInput" class="date-input" type="date" aria-label="選擇台灣日期" />
+        </div>
+      </div>
+
+      <div class="slider-wrap">
+        <div class="slider-labels">
+          <span>以 <strong>台灣桃園時間</strong> 為基準調整（每格 15 分鐘）</span>
+          <span id="sliderReadout" class="slider-readout">--:--</span>
+        </div>
+        <input id="timeSlider" type="range" min="0" max="95" step="1" value="0" aria-label="台灣時間滑桿" />
+      </div>
+
+      <!-- 24-hour visual overlap grid -->
+      <div class="timeline-box">
+        <div class="timeline-caption">
+          <span>點選下方任一小時快速切換（上排：台灣 / 下排：加州）</span>
+          <div class="legend">
+            <span class="legend-item"><span class="legend-swatch" style="background: rgba(52, 211, 153, 0.55);"></span>雙方都醒著（好聯絡）</span>
+            <span class="legend-item"><span class="legend-swatch" style="background: rgba(251, 191, 36, 0.5);"></span>其中一方早晚時段</span>
+            <span class="legend-item"><span class="legend-swatch" style="background: rgba(148, 163, 184, 0.35);"></span>有一方在睡覺</span>
+          </div>
+        </div>
+        <div id="hourGrid" class="hour-grid" role="group" aria-label="24 小時對照表"></div>
+      </div>
+
+      <div class="presets-row">
+        <span class="presets-label">快速跳轉：</span>
+        <button class="chip" type="button" data-preset="now">現在</button>
+        <button class="chip" type="button" data-preset="+1h">+1 小時</button>
+        <button class="chip" type="button" data-preset="+3h">+3 小時</button>
+        <button class="chip" type="button" data-preset="tw-morning">台灣明早 09:00</button>
+        <button class="chip" type="button" data-preset="tw-night">台灣今晚 22:00</button>
+        <button class="chip" type="button" data-preset="ca-morning">加州早上 09:00</button>
+      </div>
+    </section>
+
+    <!-- One-Click Copy Panel -->
+    <section class="panel" aria-label="一鍵複製文字">
+      <div class="panel-header">
+        <div class="panel-title">📋 一鍵複製雙邊時間（貼到 LINE / 聊天室約時間）</div>
+        <span id="copyToast" class="copy-toast" role="status" aria-live="polite">✓ 已複製到剪貼簿！</span>
+      </div>
+
+      <div id="copyPreview" class="copy-preview"></div>
+
+      <div class="copy-actions">
+        <div class="copy-buttons">
+          <button id="copyFullBtn" class="btn btn-primary" type="button">📋 複製完整時間</button>
+          <button id="copyShortBtn" class="btn" type="button">✂️ 複製精簡單行版</button>
+        </div>
+        <span class="subtitle">會依據上方「即時」或「換算」的時間自動更新</span>
+      </div>
+    </section>
+
+    <footer>
+      台灣桃園（Asia/Taipei）⇄ 美國加州（America/Los_Angeles）· 離線可用
+    </footer>
+  </main>
+
+  <script>
+    const TZ_TW = "Asia/Taipei";
+    const TZ_CA = "America/Los_Angeles";
+    const WEEKDAYS_ZH = ["日", "一", "二", "三", "四", "五", "六"];
+
+    // App State
+    let isLive = true;
+    let use24Hour = true;
+    let selectedDate = new Date(); // Used when isLive === false
+
+    // DOM Elements
+    const modePill = document.getElementById("modePill");
+    const modeText = document.getElementById("modeText");
+    const backToNowBtn = document.getElementById("backToNowBtn");
+    const formatToggleBtn = document.getElementById("formatToggleBtn");
+
+    const twCard = document.getElementById("twCard");
+    const caCard = document.getElementById("caCard");
+    const twTzLabel = document.getElementById("twTzLabel");
+    const caTzLabel = document.getElementById("caTzLabel");
+    const twSkyBadge = document.getElementById("twSkyBadge");
+    const caSkyBadge = document.getElementById("caSkyBadge");
+    const twTimeEl = document.getElementById("twTime");
+    const caTimeEl = document.getElementById("caTime");
+    const twDateEl = document.getElementById("twDate");
+    const caDateEl = document.getElementById("caDate");
+    const caDayDiffEl = document.getElementById("caDayDiff");
+    const twStatusEl = document.getElementById("twStatus");
+    const twStatusText = document.getElementById("twStatusText");
+    const twStatusSub = document.getElementById("twStatusSub");
+    const caStatusEl = document.getElementById("caStatus");
+    const caStatusText = document.getElementById("caStatusText");
+    const caStatusSub = document.getElementById("caStatusSub");
+
+    const offsetSummary = document.getElementById("offsetSummary");
+    const contactSummary = document.getElementById("contactSummary");
+
+    const twDateInput = document.getElementById("twDateInput");
+    const timeSlider = document.getElementById("timeSlider");
+    const sliderReadout = document.getElementById("sliderReadout");
+    const hourGrid = document.getElementById("hourGrid");
+
+    const copyPreview = document.getElementById("copyPreview");
+    const copyFullBtn = document.getElementById("copyFullBtn");
+    const copyShortBtn = document.getElementById("copyShortBtn");
+    const copyToast = document.getElementById("copyToast");
+
+    let toastTimer = null;
+
+    // Extract structured date/time parts in any IANA timezone
+    function getZonedParts(date, timeZone) {
+      const fmt = new Intl.DateTimeFormat("en-US", {
+        timeZone,
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        weekday: "short",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hourCycle: "h23",
+        timeZoneName: "shortOffset"
+      });
+      const parts = {};
+      for (const p of fmt.formatToParts(date)) {
+        parts[p.type] = p.value;
+      }
+
+      const shortNameFmt = new Intl.DateTimeFormat("en-US", {
+        timeZone,
+        timeZoneName: "short"
+      });
+      const tzShort = shortNameFmt.formatToParts(date).find(p => p.type === "timeZoneName")?.value || "";
+
+      const year = Number(parts.year);
+      const month = Number(parts.month);
+      const day = Number(parts.day);
+      const hour = Number(parts.hour);
+      const minute = Number(parts.minute);
+      const second = Number(parts.second);
+
+      // Compute weekday cleanly from the local Y/M/D using UTC noon to avoid timezone shifts
+      const weekdayIdx = new Date(Date.UTC(year, month - 1, day, 12, 0, 0)).getUTCDay();
+
+      // Parse GMT offset like "GMT-8", "GMT-7", "GMT+8"
+      const offsetStr = parts.timeZoneName || "GMT+0";
+      const match = offsetStr.match(/GMT([+-])(\d+)(?::(\d+))?/);
+      let offsetMinutes = 0;
+      if (match) {
+        const sign = match[1] === "+" ? 1 : -1;
+        offsetMinutes = sign * (Number(match[2]) * 60 + Number(match[3] || 0));
+      }
+
+      return {
+        year,
+        month,
+        day,
+        hour,
+        minute,
+        second,
+        weekdayIdx,
+        weekdayZh: WEEKDAYS_ZH[weekdayIdx],
+        offsetMinutes,
+        offsetLabel: offsetStr.replace("GMT", "UTC"),
+        tzShort,
+        ymd: `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`
+      };
+    }
+
+    // Create a UTC Date from Taiwan local Y, M, D, H, Min (Taiwan is always UTC+8, no DST)
+    function dateFromTaiwanLocal(year, month, day, hour, minute) {
+      return new Date(Date.UTC(year, month - 1, day, hour - 8, minute, 0));
+    }
+
+    function pad2(n) {
+      return String(n).padStart(2, "0");
+    }
+
+    // Classify time of day & contact suitability
+    function getTimeStatus(hour) {
+      if (hour >= 9 && hour < 18) {
+        return {
+          phase: "phase-day",
+          sky: "☀️ 白天",
+          level: "good",
+          label: "白天時段・適合聯絡",
+          sub: "工作／活動時間"
+        };
+      }
+      if (hour >= 18 && hour < 22) {
+        return {
+          phase: "phase-evening",
+          sky: "🌆 傍晚／晚間",
+          level: "good",
+          label: "晚間時段・適合聯絡",
+          sub: "下班放鬆時間"
+        };
+      }
+      if (hour >= 7 && hour < 9) {
+        return {
+          phase: "phase-morning",
+          sky: "🌅 早晨",
+          level: "warn",
+          label: "早晨剛起床・可先傳訊",
+          sub: "準備出門中"
+        };
+      }
+      if (hour >= 22 && hour < 24) {
+        return {
+          phase: "phase-night",
+          sky: "🌙 夜晚",
+          level: "warn",
+          label: "接近就寢・建議傳文字",
+          sub: "可能準備休息"
+        };
+      }
+      return {
+        phase: "phase-night",
+        sky: "🌌 深夜",
+        level: "sleep",
+        label: "深夜睡覺中・暫不建議打擾",
+        sub: "睡眠時段"
+      };
+    }
+
+    function renderTimeHtml(parts, showSeconds) {
+      if (use24Hour) {
+        const secHtml = showSeconds ? `<span class="time-seconds">:${pad2(parts.second)}</span>` : "";
+        return `<span>${pad2(parts.hour)}:${pad2(parts.minute)}</span>${secHtml}`;
+      } else {
+        const isPM = parts.hour >= 12;
+        const period = isPM ? "下午" : "上午";
+        const h12 = parts.hour % 12 || 12;
+        const secHtml = showSeconds ? `<span class="time-seconds">:${pad2(parts.second)}</span>` : "";
+        return `<span class="time-period">${period}</span><span>${pad2(h12)}:${pad2(parts.minute)}</span>${secHtml}`;
+      }
+    }
+
+    function formatTimePlain(parts) {
+      if (use24Hour) {
+        return `${pad2(parts.hour)}:${pad2(parts.minute)}`;
+      }
+      const period = parts.hour >= 12 ? "下午" : "上午";
+      const h12 = parts.hour % 12 || 12;
+      return `${period} ${pad2(h12)}:${pad2(parts.minute)}`;
+    }
+
+    function getDayDiff(tw, ca) {
+      const twUtcDay = Date.UTC(tw.year, tw.month - 1, tw.day);
+      const caUtcDay = Date.UTC(ca.year, ca.month - 1, ca.day);
+      return Math.round((caUtcDay - twUtcDay) / 86400000);
+    }
+
+    function applyCardPhase(cardEl, phase) {
+      cardEl.classList.remove("phase-morning", "phase-day", "phase-evening", "phase-night");
+      cardEl.classList.add(phase);
+    }
+
+    function applyStatusBanner(el, textEl, subEl, status) {
+      el.classList.remove("good", "warn", "sleep");
+      el.classList.add(status.level);
+      textEl.textContent = status.label;
+      subEl.textContent = status.sub;
+    }
+
+    // Build 24-hour visual grid for the currently selected Taiwan date
+    let lastGridYmd = "";
+    function renderHourGrid(twParts) {
+      const ymd = twParts.ymd;
+      if (lastGridYmd !== ymd) {
+        lastGridYmd = ymd;
+        hourGrid.innerHTML = "";
+        for (let h = 0; h < 24; h++) {
+          const d = dateFromTaiwanLocal(twParts.year, twParts.month, twParts.day, h, 0);
+          const caP = getZonedParts(d, TZ_CA);
+          const twSt = getTimeStatus(h);
+          const caSt = getTimeStatus(caP.hour);
+
+          let slotClass = "slot-sleep";
+          if (twSt.level === "good" && caSt.level === "good") {
+            slotClass = "slot-overlap";
+          } else if (twSt.level !== "sleep" && caSt.level !== "sleep") {
+            slotClass = "slot-ok";
+          }
+
+          const cell = document.createElement("button");
+          cell.type = "button";
+          cell.className = `hour-cell ${slotClass}`;
+          cell.dataset.hour = String(h);
+          cell.title = `台灣 ${pad2(h)}:00 ⇄ 加州 ${caP.month}/${caP.day} ${pad2(caP.hour)}:00`;
+          cell.innerHTML = `<span>${pad2(h)}</span><span class="ca-hr">${pad2(caP.hour)}</span>`;
+          cell.addEventListener("click", () => {
+            isLive = false;
+            selectedDate = dateFromTaiwanLocal(twParts.year, twParts.month, twParts.day, h, 0);
+            render();
+          });
+          hourGrid.appendChild(cell);
+        }
+      }
+
+      // Highlight selected hour
+      const cells = hourGrid.querySelectorAll(".hour-cell");
+      cells.forEach(cell => {
+        cell.classList.toggle("selected", Number(cell.dataset.hour) === twParts.hour);
+      });
+    }
+
+    function buildCopyTexts(tw, ca, diffHours) {
+      const twStr = `${tw.month}/${tw.day} (${tw.weekdayZh}) ${formatTimePlain(tw)}`;
+      const caStr = `${ca.month}/${ca.day} (${ca.weekdayZh}) ${formatTimePlain(ca)}`;
+      const isDst = ca.offsetMinutes === -420;
+      const dstLabel = isDst ? "夏令時間" : "冬令時間";
+      const tzCode = isDst ? "PDT" : "PST";
+      const header = isLive ? "🕒 目前兩地時間" : "📅 預定時間對照";
+
+      const full = [
+        header,
+        `🇹🇼 台灣桃園：${twStr}`,
+        `🇺🇸 美國加州：${caStr}（${tzCode} ${dstLabel}，比台灣慢 ${diffHours} 小時）`
+      ].join("\n");
+
+      const short = `🇹🇼 桃園 ${twStr} ⇄ 🇺🇸 加州 ${caStr}`;
+      return { full, short };
+    }
+
+    let latestCopyTexts = { full: "", short: "" };
+
+    function render() {
+      const targetDate = isLive ? new Date() : selectedDate;
+      const tw = getZonedParts(targetDate, TZ_TW);
+      const ca = getZonedParts(targetDate, TZ_CA);
+
+      const diffHours = Math.round((tw.offsetMinutes - ca.offsetMinutes) / 60);
+      const dayDiff = getDayDiff(tw, ca);
+
+      // Header state
+      modePill.classList.toggle("preview", !isLive);
+      modeText.textContent = isLive ? "即時同步中" : "換算預覽模式";
+      backToNowBtn.classList.toggle("hidden", isLive);
+      formatToggleBtn.textContent = use24Hour ? "24 小時制" : "12 小時制";
+
+      // Taiwan Card
+      const twStatus = getTimeStatus(tw.hour);
+      applyCardPhase(twCard, twStatus.phase);
+      twTzLabel.textContent = `Asia/Taipei · ${tw.offsetLabel}`;
+      twSkyBadge.textContent = twStatus.sky;
+      twTimeEl.innerHTML = renderTimeHtml(tw, isLive);
+      twDateEl.textContent = `${tw.year}年${tw.month}月${tw.day}日（星期${tw.weekdayZh}）`;
+      applyStatusBanner(twStatusEl, twStatusText, twStatusSub, twStatus);
+
+      // California Card
+      const caStatus = getTimeStatus(ca.hour);
+      applyCardPhase(caCard, caStatus.phase);
+      const isDst = ca.offsetMinutes === -420;
+      const dstNote = isDst ? "夏令時間" : "冬令時間";
+      const caTzCode = isDst ? "PDT" : "PST";
+      caTzLabel.textContent = `America/Los_Angeles · ${caTzCode} (${ca.offsetLabel} · ${dstNote})`;
+      caSkyBadge.textContent = caStatus.sky;
+      caTimeEl.innerHTML = renderTimeHtml(ca, isLive);
+      caDateEl.textContent = `${ca.year}年${ca.month}月${ca.day}日（星期${ca.weekdayZh}）`;
+
+      if (dayDiff === -1) {
+        caDayDiffEl.textContent = "比台灣早一天（昨天）";
+        caDayDiffEl.classList.add("prev-day");
+      } else if (dayDiff === 0) {
+        caDayDiffEl.textContent = "與台灣同一天";
+        caDayDiffEl.classList.remove("prev-day");
+      } else {
+        caDayDiffEl.textContent = `日期差 ${dayDiff} 天`;
+        caDayDiffEl.classList.remove("prev-day");
+      }
+      applyStatusBanner(caStatusEl, caStatusText, caStatusSub, caStatus);
+
+      // Summary strip
+      offsetSummary.innerHTML = `時差：加州比台灣慢 <strong>${diffHours} 小時</strong>（目前為加州 ${dstNote}）`;
+      if (caStatus.level === "good") {
+        contactSummary.innerHTML = `聯絡建議：<strong style="color: var(--good)">現在適合聯絡加州的朋友</strong>`;
+      } else if (caStatus.level === "warn") {
+        contactSummary.innerHTML = `聯絡建議：<strong style="color: var(--warn)">加州為早晚時段，建議先傳訊息</strong>`;
+      } else {
+        contactSummary.innerHTML = `聯絡建議：<strong style="color: var(--sleep)">加州正在深夜休息，建議稍晚再聯絡</strong>`;
+      }
+
+      // Sync converter controls
+      twDateInput.value = tw.ymd;
+      const step = tw.hour * 4 + Math.floor(tw.minute / 15);
+      timeSlider.value = String(step);
+      sliderReadout.textContent = `台灣 ${tw.month}/${tw.day} ${formatTimePlain(tw)} ⇄ 加州 ${ca.month}/${ca.day} ${formatTimePlain(ca)}`;
+
+      // Sync day shortcut chips active state
+      const nowTw = getZonedParts(new Date(), TZ_TW);
+      const todayUtc = Date.UTC(nowTw.year, nowTw.month - 1, nowTw.day);
+      const selUtc = Date.UTC(tw.year, tw.month - 1, tw.day);
+      const selDayOffset = Math.round((selUtc - todayUtc) / 86400000);
+      document.querySelectorAll("[data-day-offset]").forEach(btn => {
+        btn.classList.toggle("active", Number(btn.dataset.dayOffset) === selDayOffset);
+      });
+
+      renderHourGrid(tw);
+
+      // Copy preview
+      latestCopyTexts = buildCopyTexts(tw, ca, diffHours);
+      copyPreview.textContent = latestCopyTexts.full;
+    }
+
+    // Event Listeners
+    backToNowBtn.addEventListener("click", () => {
+      isLive = true;
+      render();
+    });
+
+    formatToggleBtn.addEventListener("click", () => {
+      use24Hour = !use24Hour;
+      render();
+    });
+
+    timeSlider.addEventListener("input", () => {
+      const step = Number(timeSlider.value);
+      const hour = Math.floor(step / 4);
+      const minute = (step % 4) * 15;
+      const [y, m, d] = twDateInput.value.split("-").map(Number);
+      isLive = false;
+      selectedDate = dateFromTaiwanLocal(y, m, d, hour, minute);
+      render();
+    });
+
+    twDateInput.addEventListener("change", () => {
+      if (!twDateInput.value) return;
+      const [y, m, d] = twDateInput.value.split("-").map(Number);
+      const step = Number(timeSlider.value);
+      const hour = Math.floor(step / 4);
+      const minute = (step % 4) * 15;
+      isLive = false;
+      selectedDate = dateFromTaiwanLocal(y, m, d, hour, minute);
+      render();
+    });
+
+    document.querySelectorAll("[data-day-offset]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const offsetDays = Number(btn.dataset.dayOffset);
+        const nowTw = getZonedParts(new Date(), TZ_TW);
+        const currentTw = getZonedParts(isLive ? new Date() : selectedDate, TZ_TW);
+        const base = dateFromTaiwanLocal(nowTw.year, nowTw.month, nowTw.day + offsetDays, currentTw.hour, Math.floor(currentTw.minute / 15) * 15);
+        isLive = false;
+        selectedDate = base;
+        render();
+      });
+    });
+
+    document.querySelectorAll("[data-preset]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const preset = btn.dataset.preset;
+        const now = new Date();
+        const nowTw = getZonedParts(now, TZ_TW);
+
+        if (preset === "now") {
+          isLive = true;
+          render();
+          return;
+        }
+        if (preset === "+1h") {
+          const base = isLive ? now : selectedDate;
+          isLive = false;
+          selectedDate = new Date(base.getTime() + 3600000);
+          render();
+          return;
+        }
+        if (preset === "+3h") {
+          const base = isLive ? now : selectedDate;
+          isLive = false;
+          selectedDate = new Date(base.getTime() + 3 * 3600000);
+          render();
+          return;
+        }
+        if (preset === "tw-morning") {
+          isLive = false;
+          selectedDate = dateFromTaiwanLocal(nowTw.year, nowTw.month, nowTw.day + 1, 9, 0);
+          render();
+          return;
+        }
+        if (preset === "tw-night") {
+          isLive = false;
+          selectedDate = dateFromTaiwanLocal(nowTw.year, nowTw.month, nowTw.day, 22, 0);
+          render();
+          return;
+        }
+        if (preset === "ca-morning") {
+          // Find next California 09:00
+          const nowCa = getZonedParts(now, TZ_CA);
+          const diffHours = Math.round((nowTw.offsetMinutes - nowCa.offsetMinutes) / 60);
+          // California 09:00 = Taiwan (9 + diffHours) on that CA date, or next day if already past
+          const addDay = nowCa.hour >= 9 ? 1 : 0;
+          // Construct approximate UTC then snap to exact 09:00 CA
+          let candidate = new Date(Date.UTC(nowCa.year, nowCa.month - 1, nowCa.day + addDay, 9 - (nowCa.offsetMinutes / 60), 0, 0));
+          // Adjust if DST changed across the day boundary
+          const checkCa = getZonedParts(candidate, TZ_CA);
+          if (checkCa.hour !== 9) {
+            candidate = new Date(candidate.getTime() + (9 - checkCa.hour) * 3600000);
+          }
+          isLive = false;
+          selectedDate = candidate;
+          render();
+        }
+      });
+    });
+
+    async function copyToClipboard(text, label) {
+      let copied = false;
+      if (navigator.clipboard && window.isSecureContext) {
+        try {
+          await navigator.clipboard.writeText(text);
+          copied = true;
+        } catch (_) {
+          copied = false;
+        }
+      }
+      if (!copied) {
+        try {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.setAttribute("readonly", "");
+          ta.style.position = "fixed";
+          ta.style.top = "-9999px";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          copied = document.execCommand("copy");
+          document.body.removeChild(ta);
+        } catch (_) {
+          copied = false;
+        }
+      }
+      copyToast.textContent = copied ? `✓ 已複製${label}！` : "複製失敗，請手動選取上方文字";
+      copyToast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => copyToast.classList.remove("show"), 2200);
+    }
+
+    copyFullBtn.addEventListener("click", () => copyToClipboard(latestCopyTexts.full, "完整時間"));
+    copyShortBtn.addEventListener("click", () => copyToClipboard(latestCopyTexts.short, "精簡版時間"));
+
+    // Initial render & 1-second ticker
+    render();
+    setInterval(() => {
+      if (isLive) {
+        render();
+      }
+    }, 1000);
+  </script>
+</body>
+</html>
